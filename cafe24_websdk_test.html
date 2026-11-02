@@ -82,8 +82,8 @@
 
   /* floating flow */
   .fflow{display:flex;align-items:center;gap:0;margin:6px 0 26px}
-  .fflow .node{flex:none;width:170px;min-height:84px;text-align:center}
-  .fork{display:flex;flex-direction:column;gap:12px;flex:none;width:260px}
+  .fflow .node{flex:none;width:150px;min-height:84px;text-align:center}
+  .fork{display:flex;flex-direction:column;gap:12px;flex:none;width:250px}
   .fork .node{width:auto;min-height:0;text-align:left}
   .fork .main{border-color:var(--ok);background:var(--ok-soft)}
   .fork .opt{border-style:dashed}
@@ -95,6 +95,8 @@
   .compare li::before{content:"•";color:#adb5bd;margin-right:8px}
   .before{background:#fafafa}
   .before li{color:#868e96;text-decoration:line-through;text-decoration-color:#ced4da}
+  .after li::before{content:none}
+  .os2{display:inline-block;min-width:62px;margin-right:8px;padding:0 6px;border-radius:5px;background:#fff;font-size:11.5px;font-weight:700;color:var(--ok);text-align:center}
   .after{background:var(--ok-soft);border-color:#b2e2bd!important}
 
   /* share */
@@ -164,13 +166,13 @@
   <p class="lead">테스트 중 소통하며 결정된 내용을 반영해 현재 기준으로 재분류했습니다.</p>
   <div class="body">
     <div class="stats">
-      <div class="stat" style="background:var(--ok-soft)"><b style="color:var(--ok)">8</b><span>확인 완료 · 방향 결정</span></div>
-      <div class="stat" style="background:var(--plan-soft)"><b style="color:var(--plan)">5</b><span>그중 결정됐지만 반영 대기</span></div>
-      <div class="stat" style="background:var(--todo-soft)"><b style="color:var(--todo)">5</b><span>정책·일정 추가 확인 필요</span></div>
+      <div class="stat" style="background:var(--ok-soft)"><b style="color:var(--ok)">9</b><span>확인 완료 · 방향 결정</span></div>
+      <div class="stat" style="background:var(--plan-soft)"><b style="color:var(--plan)">4</b><span>그중 결정됐지만 반영 대기</span></div>
+      <div class="stat" style="background:var(--todo-soft)"><b style="color:var(--todo)">4</b><span>정책·일정 추가 확인 필요</span></div>
       <div class="stat" style="background:var(--bug-soft)"><b style="color:var(--bug)">7</b><span>오류 (수정·재현 확인 필요)</span></div>
     </div>
     <div class="toc">
-      <div><h3>① 정책 흐름</h3><p>설치 방식(쇼룸 모달 사용 여부)별 플레이어 노출,<br>공유 URL 정책, 플로팅 → 확대 흐름</p></div>
+      <div><h3>① 정책 흐름</h3><p>설치 방식(쇼룸 모달 사용 여부)별 플레이어 노출,<br>URL 이동·공유하기 정책, 플로팅 → 확대 흐름</p></div>
       <div><h3>② 확인 완료</h3><p>어떤 문제였는지 → 최종적으로 어떻게 하기로 했는지,<br>반영 상태까지 함께 정리</p></div>
       <div><h3>③ 추가 확인 필요</h3><p>아직 결정되지 않은 정책·가이드·일정과<br>테스트 중 발견된 오류 목록</p></div>
     </div>
@@ -189,7 +191,7 @@
       <div class="arrow">→</div>
       <div class="node"><small>설치</small>쇼룸 스크립트 설치<br>(쇼룸 모달 방식)</div>
       <div class="arrow">→</div>
-      <div class="node"><small>플레이어 노출</small>쇼룸 모달로 노출<br><b>홈·상품 플로팅 확대 시에도 쇼룸 모달</b></div>
+      <div class="node"><small>플레이어 노출</small>쇼룸 모달로 노출<br><b>홈·상품 플로팅 확대 시엔 쇼룸 모달과 같은 UI의 모달</b></div>
       <div class="arrow">→</div>
       <div class="node" style="flex:1.35"><small>URL</small>쇼룸 주소 포함 URL<br><code>https://몰주소/showroom/index.html?ssBid=방송ID</code></div>
     </div>
@@ -199,7 +201,7 @@
       <div class="arrow">→</div>
       <div class="node"><small>설치</small>html 설치 방식으로<br>플레이어 설치 (기존 방식)</div>
       <div class="arrow">→</div>
-      <div class="node"><small>플레이어 노출</small>쇼룸 모달과는 별개의 모달<br><b>배경 투명 모달로 디자인 변경</b> (쇼룸 모달과 유사)</div>
+      <div class="node"><small>플레이어 노출</small>모달이 아닌 <b>고객사가 설치한 플레이어 html 페이지</b>로 이동<br>헤더·푸터 노출 등 스타일은 고객사가 CSS로 조절 가능 (모달 스타일 불필요)</div>
       <div class="arrow">→</div>
       <div class="node" style="flex:1.35"><small>URL</small>카페24 전용 라이브 URL<br><code>https://몰주소/saucelive/saucelive.html?broadcastId=방송ID</code></div>
     </div>
@@ -214,7 +216,7 @@
 
     <div class="note">
       <div><b>가이드 공개 범위</b><br>현재 가이드에는 Case 1(쇼룸 모달)만 공개. Case 2는 고객사가 요청하면 케이스별로 전달하는 방향으로 고민 중</div>
-      <div><b>Case 2 디자인을 바꾸는 이유</b><br>지금은 전체화면처럼 보여 사용자가 뒤로가기를 누르는데, 돌아갈 페이지가 없어 동작하지 않음</div>
+      <div><b>플로팅 확대 화면 UI 통일 (Case 1)</b><br>확대 시 뜨는 모달이 전체화면처럼 보여 뒤로가기를 눌러도 동작 안 함 → 쇼룸 모달과 UI를 최대한 비슷하게 맞춤. Case 2는 페이지 이동이라 해당 없음</div>
       <div><b>최종 목적</b> <a class="peek" href="https://mobidoo-csm.github.io/guide/shoplivemodal.png" target="_blank" rel="noopener">예시 보기<img src="https://mobidoo-csm.github.io/guide/shoplivemodal.png" alt="쇼룸 상단 플레이어 모달 예시"></a><br>쇼룸 상단 플레이어 모달. 이게 되어야 쇼룸 모달을 기본으로 밀 명분이 생김 → <b>목표 일정 확인 필요</b></div>
     </div>
   </div>
@@ -224,11 +226,11 @@
 <!-- 4. 정책: 공유 -->
 <section class="slide">
   <div class="eyebrow">① 정책 흐름 · 2 / 3</div>
-  <h1>플레이어 공유하기 URL 정책</h1>
-  <p class="lead">기본 정책은 현행 유지 — 쿼리스트링을 떼지 않고 <b>최초 라이브로 진입한 URL</b>을 그대로 공유 (html 설치 방식도 동일)</p>
+  <h1>URL 이동 정책 · 공유하기 URL 정책</h1>
+  <p class="lead">두 정책은 <b>별개</b> — 이동은 일반 페이지와 같고, 공유하기는 <b>플레이어가 뜬 최초 진입점 URL</b>이 기본값 (html 설치 방식도 동일)</p>
   <div class="body share-grid">
     <div>
-      <div class="col-title">예시 · 방송 URL이 아닌 페이지 URL이 공유되는 경우</div>
+      <div class="col-title">공유하기 예시 · 기본값이면 방송 URL이 아닌 페이지 URL이 공유됨</div>
       <div class="chain">
         <div class="node">상품 페이지 접속</div><div class="down">↓</div>
         <div class="node">상품 플로팅 노출</div><div class="down">↓</div>
@@ -238,17 +240,17 @@
       </div>
     </div>
     <div>
-      <div class="rulebox" style="background:var(--ok-soft)">
-        <h4><span class="tag t-ok">결정</span>기본 정책</h4>
-        최초 진입 URL 유지. 그래서 공유 링크가 꼭 방송으로 가지 않고 상품 페이지·메인 URL이 될 수 있음
+      <div class="rulebox" style="background:var(--accent-soft)">
+        <h4><span class="tag t-ok">결정</span>URL 이동 정책</h4>
+        <b>일반 페이지들이 이동하는 URL 정책과 동일</b>. 공유하기 URL 정책과 섞지 않음
       </div>
       <div class="rulebox" style="background:var(--ok-soft)">
-        <h4><span class="tag t-ok">결정</span>고객사 커스텀</h4>
-        브릿지 처리로 고객사가 원하는 URL 지정 가능 → 고객사가 넣은 URL로 이동
+        <h4><span class="tag t-ok">결정</span>공유하기 · 기본값</h4>
+        플레이어가 뜬 <b>최초 진입점 URL</b>을 공유. 그래서 공유 링크가 꼭 방송으로 가지 않고 상품 페이지·메인 URL이 될 수 있음
       </div>
-      <div class="rulebox" style="background:var(--todo-soft)">
-        <h4><span class="tag t-todo">확인 필요</span>방송 URL 고정 여부</h4>
-        작업량은 크지 않음. 공유 시 <b>방송 URL로 필수 이동</b>하게 할지, 고객사가 <b>선택 적용(optional)</b>하게 할지 가이드 구성에 따라 결정 필요
+      <div class="rulebox" style="background:var(--ok-soft)">
+        <h4><span class="tag t-ok">결정</span>공유하기 · 기본값 외 설정</h4>
+        <b>URL PATH를 설정</b>하면 기본값 외 다른 URL로 공유 가능 (예: 방송 URL)
       </div>
       <div class="rulebox" style="background:var(--soft)">
         <h4>최종 목표</h4>
@@ -263,7 +265,7 @@
 <section class="slide">
   <div class="eyebrow">① 정책 흐름 · 3 / 3</div>
   <h1>플로팅 클릭 → 확대 흐름</h1>
-  <p class="lead">홈 플로팅 · 상품 플로팅 공통. 확대 시 전체화면이 아닌 <b>쇼룸 모달로 복귀</b>하고, URL은 최초 진입점을 그대로 유지</p>
+  <p class="lead">홈 플로팅 · 상품 플로팅 공통. 확대 후 화면은 설치 방식에 따라 다름 — <b>쇼룸 모달 버전</b>은 쇼룸 모달과 같은 UI의 모달로, <b>html 설치 버전</b>은 플레이어 html 페이지로 이동</p>
   <div class="body">
     <div class="fflow">
       <div class="node"><small>STEP 1</small>홈 / 상품 페이지에서<br>플로팅 노출</div>
@@ -277,7 +279,10 @@
       <div class="arrow">→</div>
       <div class="node"><small>STEP 3</small>플로팅 확대</div>
       <div class="arrow">→</div>
-      <div class="node end"><small style="color:var(--accent)">결과</small><b>쇼룸 모달로 복귀</b><br>URL은 최초 진입점 유지</div>
+      <div class="fork">
+        <div class="node end"><small style="color:var(--accent)">쇼룸 모달 버전 (Case 1)</small><b>모달로 노출</b><br>쇼룸 모달과 최대한 같은 UI</div>
+        <div class="node" style="border-color:#868e96;background:#f1f3f5"><small>html 설치 버전 (Case 2)</small><b>플레이어 html 페이지로 이동</b><br>모달 아님 · 스타일은 고객사 CSS로 조절</div>
+      </div>
     </div>
     <div class="compare">
       <div class="before">
@@ -291,9 +296,10 @@
       <div class="after">
         <h4 style="color:var(--ok)">변경 후 기본 정책</h4>
         <ul>
-          <li>플로팅 클릭 시 재생 유지 (일시정지는 옵션 버전으로 제공)</li>
-          <li>홈 플로팅도 <b>쇼룸 모달형</b>으로 수정</li>
-          <li>홈·상품 모두 확대 시 쇼룸 모달로 복귀, URL 기본 정책은 그대로</li>
+          <li><span class="os2">공통</span>플로팅 클릭 시 재생 유지 (일시정지는 옵션 버전으로 제공)</li>
+          <li><span class="os2">공통</span>URL 이동은 일반 페이지와 동일</li>
+          <li><span class="os2">쇼룸 모달</span>홈·상품 플로팅 확대 시 <b>쇼룸 모달과 최대한 같은 UI의 모달</b>로 노출 (홈 플로팅도 모달형으로 수정)</li>
+          <li><span class="os2">html 설치</span>확대 시 <b>플레이어 html 페이지로 이동</b> (반투명 등 모달 스타일 불필요)</li>
         </ul>
       </div>
     </div>
@@ -310,8 +316,8 @@
     <table>
       <thead><tr><th>항목</th><th>어떤 문제였나</th><th></th><th>어떻게 하기로 했나</th><th>상태</th></tr></thead>
       <tbody>
-        <tr><td class="topic">플로팅 확대 시 화면</td><td class="issue">홈·상품 플로팅을 확대하면 전체화면으로 떠서 쇼룸 흐름과 단절됨</td><td class="arrowc">→</td><td class="decide">홈·상품 모두 확대 시 <b>쇼룸 모달로 복귀</b>. 홈 플로팅도 모달형으로 수정. URL 기본 정책(최초 진입점 유지)은 그대로</td><td class="st"><span class="tag t-plan">반영 예정</span></td></tr>
-        <tr><td class="topic">쇼룸 모달 미사용 시 플레이어</td><td class="issue">html 설치 방식 플레이어가 전체화면처럼 보여 사용자가 뒤로가기를 누르는데, 돌아갈 페이지가 없어 동작 안 함</td><td class="arrowc">→</td><td class="decide">쇼룸 모달은 아니지만 <b>배경 투명 모달</b>로 바꿔 쇼룸 모달과 비슷한 형태로 디자인 통일. 가이드엔 미공개, 요청 시 개별 전달</td><td class="st"><span class="tag t-plan">반영 예정</span></td></tr>
+        <tr><td class="topic">플로팅 확대 시 화면</td><td class="issue">확대 시 뜨는 화면도 모달이지만 쇼룸 모달과 달리 전체화면처럼 보임 → 사용자가 뒤로가기를 누르는데, 돌아갈 페이지가 없어 동작 안 함</td><td class="arrowc">→</td><td class="decide">홈·상품 모두 확대 시 <b>쇼룸 모달과 최대한 같은 UI의 모달</b>로 노출. 홈 플로팅도 모달형으로 수정. URL 이동은 일반 페이지와 같은 정책</td><td class="st"><span class="tag t-plan">반영 예정</span></td></tr>
+        <tr><td class="topic">쇼룸 미사용 (html 페이지 별도 설치)</td><td class="issue">바뀐 SDK 구조 때문에 html 페이지를 설치해도 플로팅 확대 시 화면 위에 모달로 뜨는 것으로 이해 → 모달 스타일을 맞춰야 하는지 불분명</td><td class="arrowc">→</td><td class="decide">이 경우는 모달이 아니라 <b>고객사가 설치한 플레이어 html 페이지</b>로 이동. 헤더·푸터 등 페이지 스타일은 고객사가 CSS로 조절하고, 반투명 등 모달 스타일은 불필요. 가이드엔 미공개, 요청 시 개별 전달</td><td class="st"><span class="tag t-ok">결정</span></td></tr>
         <tr><td class="topic">플로팅 클릭 시 일시정지</td><td class="issue">플로팅 클릭하면 일시정지되고, 확대해도 일시정지 상태로 남아 있음 — 맞는 정책인지 불분명</td><td class="arrowc">→</td><td class="decide">기본 정책을 <b>일시정지 안 함</b>으로 변경. 원하는 고객사엔 일시정지 버전 제공 (이 경우 확대 시에도 일시정지 유지)</td><td class="st"><span class="tag t-plan">반영 예정</span></td></tr>
         <tr><td class="topic">가이드 구성 방향</td><td class="issue">모달 사용 여부에 따라 가이드를 어떻게 나눌지 불분명</td><td class="arrowc">→</td><td class="decide">모달 on/off가 아니라 <b>브릿지 연결 방식</b>으로 가이드 구성. 기존처럼 html 설치 방식도 제공</td><td class="st"><span class="tag t-ok">결정</span></td></tr>
       </tbody>
@@ -323,21 +329,19 @@
 <!-- 7. 확인 완료 2 -->
 <section class="slide">
   <div class="eyebrow">② 확인 완료 · 2 / 2</div>
-  <h1>확인 완료 — 문제 → 결정 (UI · 공유)</h1>
-  <p class="lead">UI 수정 2건은 반영 예정, 공유 정책은 현행 유지로 확정</p>
+  <h1>확인 완료 — 문제 → 결정 (UI · URL)</h1>
+  <p class="lead">UI 수정 2건은 반영 예정, URL 이동·공유하기 정책은 분리해서 확정</p>
   <div class="body">
     <table>
       <thead><tr><th>항목</th><th>어떤 문제였나</th><th></th><th>어떻게 하기로 했나</th><th>상태</th></tr></thead>
       <tbody>
         <tr><td class="topic">PC 1단 모달 여백<br><a class="peek peek-s" href="https://mobidoo-csm.github.io/guide/1dan.png" target="_blank" rel="noopener" style="margin:4px 0 0">예시 보기<img src="https://mobidoo-csm.github.io/guide/1dan.png" alt="PC 1단 모달 여백 예시"></a></td><td class="issue">PC 1단 모달일 때 양 옆 여백 때문에 UI가 예쁘지 않음</td><td class="arrowc">→</td><td class="decide">양 옆 여백 삭제, <b>깔끔하게 9:16</b>으로 노출</td><td class="st"><span class="tag t-plan">반영 예정</span></td></tr>
         <tr><td class="topic">웹 접근성 파란 테두리</td><td class="issue">플레이어와 닫기(X) 버튼에 포커스 시 파란 테두리가 노출됨</td><td class="arrowc">→</td><td class="decide">테두리 노출 수정</td><td class="st"><span class="tag t-plan">반영 예정</span></td></tr>
-        <tr><td class="topic">공유 버튼 URL</td><td class="issue">공유 시 방송 URL이 아니라 최초 진입한 페이지(상품·메인) URL이 공유되는 케이스가 있음</td><td class="arrowc">→</td><td class="decide">기본 정책 <b>현행 유지</b> (쿼리스트링 제거 안 함, 최초 진입 URL 유지). 고객사는 브릿지로 커스텀 가능</td><td class="st"><span class="tag t-ok">결정</span></td></tr>
+        <tr><td class="topic">공유 버튼 URL</td><td class="issue">공유 시 방송 URL이 아니라 최초 진입한 페이지(상품·메인) URL이 공유되는 케이스가 있음</td><td class="arrowc">→</td><td class="decide">기본값은 플레이어가 뜬 <b>최초 진입점 URL</b> 공유. 기본값 외 설정은 <b>URL PATH 설정</b>으로 가능</td><td class="st"><span class="tag t-ok">결정</span></td></tr>
+        <tr><td class="topic">URL 이동 정책</td><td class="issue">URL 이동 정책과 공유하기 URL 복사 정책이 섞여서 정리돼 있었음 (“최초 진입점 URL 유지”가 이동에도 적용되는 것처럼 보임)</td><td class="arrowc">→</td><td class="decide">두 정책을 분리. URL 이동은 <b>일반 페이지들이 이동하는 URL 정책과 동일</b>하게 적용</td><td class="st"><span class="tag t-ok">결정</span></td></tr>
         <tr><td class="topic">html 방식의 공유 정책</td><td class="issue">html 설치 방식을 쓸 때도 공유 정책이 같은지?</td><td class="arrowc">→</td><td class="decide"><b>동일</b>하게 적용</td><td class="st"><span class="tag t-ok">결정</span></td></tr>
       </tbody>
     </table>
-    <div class="note" style="margin-top:18px">
-      <div><span class="tag t-todo">남은 결정</span>&nbsp; 공유 URL을 <b>방송 URL로 필수 고정할지 / 고객사 optional로 둘지</b>는 가이드 구성에 따라 결정 필요 → 다음 장 ‘추가 확인 필요’에 포함</div>
-    </div>
   </div>
   <div class="pageno"></div>
 </section>
@@ -351,8 +355,6 @@
     <div>
       <div class="card"><h4><span class="tag t-todo">가이드</span>쇼룸 O + 모달 X 케이스</h4>
         <p>쇼룸에서 플레이어 클릭 시 카페24 전용 라이브 URL(html 주소)로 이동하도록 <b>쇼룸 설치 html에 URL 브릿지 추가</b> 필요. 해당 케이스용 가이드 준비 필요</p></div>
-      <div class="card"><h4><span class="tag t-todo">정책</span>공유 URL 방송 고정 여부</h4>
-        <p>공유 시 방송 URL로 <b>필수</b> 이동시킬지, 고객사가 <b>optional</b>로 적용하게 할지 — 가이드 구성과 함께 결정</p></div>
       <div class="card"><h4><span class="tag t-todo">가이드</span>Case 2(쇼룸 모달 X) 공개 범위</h4>
         <p>현재 가이드엔 쇼룸 모달 방식만 공개. 요청 고객사에 케이스별로 전달하는 방향 확정 여부</p></div>
     </div>
@@ -362,8 +364,8 @@
       <div class="card"><h4><span class="tag t-todo">테스트</span>플로팅 미사용 고객사 설치 범위</h4>
         <p>STEP 5·6을 빼고 쇼룸 스크립트만 설치했을 때 플로팅 미동작 + 로그인 정상 여부</p>
         <div class="now"><b>현재 결과</b> · STEP 6까지 빼면 로그인 처리 안 됨 / STEP 5를 빼든 6을 빼든 <b>플로팅은 계속 뜸</b><br>→ 재용님 테스트 요청. vh에 민감한 고객사도 있어 사전 확인 필요</div></div>
-      <div class="card"><h4><span class="tag t-plan">추적</span>반영 예정 5건 적용 확인</h4>
-        <p>홈 플로팅 모달형 · Case 2 투명 모달 · 일시정지 정책 변경 · PC 1단 여백 삭제 · 접근성 테두리 수정</p></div>
+      <div class="card"><h4><span class="tag t-plan">추적</span>반영 예정 4건 적용 확인</h4>
+        <p>플로팅 확대 모달 UI 통일(홈 플로팅 모달형 포함) · 일시정지 정책 변경 · PC 1단 여백 삭제 · 접근성 테두리 수정</p></div>
     </div>
   </div>
   <div class="pageno"></div>
