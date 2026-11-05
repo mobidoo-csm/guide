@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카페24 연동 인수인계</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f6; --paper:#ffffff; --ink:#1b2130; --sub:#5b6478; --line:#e3e7ef; --soft:#f5f7fb;
+    --accent:#3b5bdb; --accent-soft:#edf1ff;
+    --ok:#2b8a3e; --ok-soft:#e9f7ec;
+    --plan:#1c7ed6; --plan-soft:#e7f3ff;
+    --todo:#d9480f; --todo-soft:#fff1e6;
+    --bug:#c92a2a; --bug-soft:#ffecec;
+    --mute:#495057; --mute-soft:#f1f3f5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",-apple-system,"Malgun Gothic",sans-serif;word-break:keep-all;line-height:1.65;font-size:15px}
+  .wrap{max-width:980px;margin:0 auto;padding:40px 16px 80px}
+  .doc{background:var(--paper);border-radius:16px;box-shadow:0 10px 40px rgba(20,30,60,.08);overflow:hidden}
+
+  header.hero{background:linear-gradient(135deg,#25316b 0%,#3b5bdb 100%);color:#fff;padding:44px 48px 40px}
+  .hero .eyebrow{font-size:13px;font-weight:700;color:#bac8ff;letter-spacing:.04em}
+  .hero h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:8px 0 10px;line-height:1.3}
+  .hero p{color:#dbe4ff;font-size:15.5px}
+  .hero .meta{margin-top:22px;font-size:13px;color:#bac8ff}
+
+  main{padding:8px 48px 48px}
+  section{padding-top:40px}
+  h2{font-size:21px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;font-size:14px}
+  .lead{color:var(--sub);font-size:14px;margin-bottom:18px}
+  h3{font-size:16px;font-weight:800;margin:22px 0 10px}
+
+  .tldr{margin-top:32px;border:1.5px solid #c5d0fa;background:var(--accent-soft);border-radius:14px;padding:20px 24px}
+  .tldr h4{font-size:14px;color:var(--accent);margin-bottom:8px}
+  .tldr ol{padding-left:20px}
+  .tldr li{margin:4px 0}
+
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;vertical-align:middle;line-height:1.6}
+  .t-ok{background:var(--ok-soft);color:var(--ok)}
+  .t-plan{background:var(--plan-soft);color:var(--plan)}
+  .t-todo{background:var(--todo-soft);color:var(--todo)}
+  .t-bug{background:var(--bug-soft);color:var(--bug)}
+  .t-mute{background:var(--mute-soft);color:var(--mute)}
+
+  /* links */
+  .links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .link{display:block;border:1px solid var(--line);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s}
+  .note-list{margin:6px 0 0;padding-left:18px}
+  .note-list li{margin:4px 0}
+  .mini{display:inline-block;margin-left:4px;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:0 8px;border-radius:999px;text-decoration:none;line-height:1.8}
+  .mini:hover{background:#dbe4ff}
+  .peek{position:relative;cursor:zoom-in}
+  .peek img{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(960px,92vw);height:auto;border-radius:10px;border:1px solid var(--line);background:#fff;box-shadow:0 14px 40px rgba(20,30,60,.25);z-index:20}
+  .peek:hover img,.peek:focus img{display:block}
+  .link-group{font-size:13px;font-weight:800;color:var(--sub);margin:18px 0 8px;letter-spacing:.02em}
+  .link-group:first-of-type{margin-top:0}
+  .link:hover{border-color:#a5b4fc;background:var(--soft)}
+  .link small{display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
+  .link b{font-size:14.5px}
+  .link .tag{margin-left:6px}
+  .link .tag + .tag{margin-left:4px}
+
+  /* problem cards */
+  .probs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .prob{border-radius:12px;padding:16px 18px;background:var(--soft)}
+  .prob h4{font-size:14.5px;margin-bottom:6px}
+  .prob p{font-size:13.5px;color:#343a40}
+  .prob.hot{background:var(--bug-soft)}
+  .prob.hot h4{color:var(--bug)}
+
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12.5px;color:var(--sub);font-weight:700;padding:9px 12px;border-bottom:2px solid var(--ink);background:#fff}
+  td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+  td:first-child{font-weight:700;white-space:nowrap}
+  .vs td:nth-child(2){color:#868e96}
+  .vs td:nth-child(3){background:#fbfcff}
+
+  .flow{display:flex;align-items:stretch;gap:0;margin:14px 0 4px;flex-wrap:wrap}
+  .flow .box{flex:1;min-width:150px;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px;background:#fff}
+  .flow .box small{display:block;font-size:11.5px;font-weight:700;color:var(--sub)}
+  .flow .arr{display:flex;align-items:center;justify-content:center;width:30px;color:#adb5bd;font-size:18px}
+  .flow .box.bad{border-color:#ffc9c9;background:#fff8f8}
+  .flow .box.good{border-color:#b2e2bd;background:var(--ok-soft)}
+
+  /* install steps */
+  .step{border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+  .step-head{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--soft)}
+  .step-head .n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .step-head b{font-size:15.5px;flex:1}
+  .step-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .step-body > div{padding:14px 20px;font-size:13.8px}
+  .step-body > div + div{border-left:1px solid var(--line)}
+  .step-body + .step-body{border-top:1px solid var(--line)}
+  .step-body h5{font-size:12px;font-weight:800;color:var(--sub);margin-bottom:6px;letter-spacing:.02em}
+  .step-body .now h5{color:var(--ok)}
+  .step-body ul{padding-left:18px}
+  .step-body li{margin:3px 0}
+  .step-note{padding:12px 20px;font-size:13.5px;border-top:1px dashed var(--line);background:#fffaf5}
+  .step-note b{color:var(--todo)}
+  .single{grid-template-columns:1fr}
+
+  /* asks */
+  .asks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ask{border-radius:14px;padding:18px 20px;border:1px solid var(--line)}
+  .ask h4{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .ask ol{padding-left:20px;font-size:14px}
+  .ask li{margin:6px 0}
+  .ask li span{display:block;font-size:12.5px;color:var(--sub)}
+  .ask.pm{background:var(--accent-soft);border-color:#c5d0fa}
+
+  .key{margin-top:18px;border:1.5px solid #ffc9c9;border-radius:14px;overflow:hidden}
+  .key-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 20px;background:var(--bug-soft)}
+  .key-head b{font-size:15.5px}
+  .key-body{display:grid;grid-template-columns:1fr 1fr}
+  .key-body > div{padding:16px 20px;font-size:13.8px}
+  .key-body > div + div{border-left:1px solid var(--line)}
+  .key-body h5{font-size:12px;font-weight:800;color:var(--bug);margin-bottom:6px}
+  .key-body ul{padding-left:18px}
+  .key-body li{margin:4px 0}
+  .key-body code{font-family:Consolas,monospace;font-size:12px;background:var(--soft);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:#364fc7;word-break:break-all}
+  .key-steps{padding-left:20px}
+  .key-steps li{margin:6px 0 10px}
+  .key-warn{margin-top:8px;background:var(--todo-soft);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.65}
+  .key-warn > b{color:var(--todo)}
+  .key-foot{margin-top:10px;font-size:12px;color:var(--sub)}
+  @media (max-width:760px){.key-body{grid-template-columns:1fr}.key-body > div + div{border-left:0;border-top:1px solid var(--line)}}
+  .callout{margin-top:16px;border-left:4px solid var(--accent);background:var(--soft);border-radius:0 10px 10px 0;padding:14px 18px;font-size:14px}
+
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--sub)}
+
+  @media (max-width:760px){
+    header.hero{padding:32px 22px}
+    .hero h1{font-size:25px}
+    main{padding:0 20px 32px}
+    .links,.probs,.asks,.step-body{grid-template-columns:1fr}
+    .step-body > div + div{border-left:0;border-top:1px solid var(--line)}
+    .flow{flex-direction:column}
+    .flow .arr{width:auto;height:22px;transform:rotate(90deg)}
+    .tbl{overflow-x:auto}
+    td:first-child{white-space:normal}
+  }
+  @media print{body{background:#fff}.wrap{padding:0}.doc{box-shadow:none}.step,.ask,.prob{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap"><article class="doc">
+
+<header class="hero">
+  <div class="eyebrow">고객성공팀 문서 &nbsp;|&nbsp; PO본부 인수인계</div>
+  <h1>카페24·웹빌더 연동<br>인수인계 문서</h1>
+  <p>연동 배경과 문제점, 신규 Web SDK로 바뀐 설치 과정, 남은 작업과 PO본부 요청 사항</p>
+  <div class="meta">kepark@mobidoo.co.kr &nbsp;|&nbsp; 2026.11.05</div>
+</header>
+
+<main>
+
+  <div class="tldr">
+    <h4>한 줄 요약</h4>
+    <ol>
+      <li>고객사가 가장 많이 인입된 웹빌더사는 카페24였으나, 연동 과정에서 어려움을 겪어 <b>가장 많이 이탈한 곳도 카페24</b>임. <b>가장 큰 이탈 사유는 플로팅</b></li>
+      <li>신규 Web SDK로 짧은 코드 설치 · 끊김 없는 플로팅 · 모달형 플레이어가 가능해져 <b>대부분의 장벽이 해소</b>됨</li>
+      <li>다만 정책 미확정, QA 부족으로 아직 고객사에 배포할 수 없는 상태 → <b>PO본부의 기획 검토와 기본 QA</b>를 요청</li>
+    </ol>
+  </div>
+
+  <!-- 1. 참고 문서 -->
+  <section>
+    <h2><span class="num">1</span>참고 문서</h2>
+    <div class="link-group">가이드</div>
+    <div class="links">
+      <a class="link" href="https://docs.sauce.im/docs/cafe24-saucelive-web-sdk" target="_blank" rel="noopener"><small>docs.sauce.im</small><b>신규 카페24 Web SDK 가이드</b><span class="tag t-plan">신규</span><span class="tag t-todo">임시</span></a>
+      <a class="link" href="https://docs.sauce.im/docs/cafe24-saucelive-quickguide" target="_blank" rel="noopener"><small>docs.sauce.im</small><b>카페24 소스라이브 설치 퀵가이드</b><span class="tag t-mute">기존</span></a>
+      <a class="link" href="https://docs.google.com/spreadsheets/d/17DzFWG2IpimugTU-2a647whlyRyKkdH-I4tr3XDc5VE/edit?gid=0#gid=0" target="_blank" rel="noopener"><small>Google Sheets</small><b>웹빌더사별 고객사 안내용 가이드 정리</b><span class="tag t-bug">내부 전용</span><br><small style="margin-top:4px">보안상 공개 가이드에는 노출하지 않음</small></a>
+      <a class="link" href="https://www.app.guideflo.com/workspace/3114/process/917/tasks/4296/public" target="_blank" rel="noopener"><small>Guideflo</small><b>카페24 연동 마스터 플레이북</b></a>
+    </div>
+    <div class="link-group">정책 · QA</div>
+    <div class="links">
+      <a class="link" href="https://mobidoo-csm.github.io/guide/cafe24_websdk_test.html" target="_blank" rel="noopener"><small>HTML 슬라이드</small><b>신규 카페24 Web SDK 정책 정리 및 현재 오류 사항</b></a>
+      <a class="link" href="https://docs.google.com/spreadsheets/d/1N-eXkv4zg9jeapCZOPsc6s7kUP704g0VoB-gPwWnFpA/edit?usp=sharing" target="_blank" rel="noopener"><small>Google Sheets</small><b>카페24용 QA 체크리스트</b><br><small style="margin-top:4px">복사해서 사용</small></a>
+    </div>
+    <div class="link-group">회의 · 분석</div>
+    <div class="links">
+      <a class="link" href="https://docs.google.com/document/d/1H-QJbvE27vooq-VBLh8AXCMZh-bbmqtsd4FNzglmDr8/edit?tab=t.0#heading=h.u6bjmetromsl" target="_blank" rel="noopener"><small>Google Docs</small><b>2025.09 개선 요청 회의</b></a>
+      <a class="link" href="https://docs.google.com/document/d/1UtH-2PFT7A67ztfUc99o73s9BDImynKHmuoTQI4KFwM/edit?tab=t.4sp4hxd6m32z#heading=h.dgzbbvochabw" target="_blank" rel="noopener"><small>Google Docs</small><b>2026.07 카페24·웹빌더 연동 분석 및 개선 방향 정리 (vs 샵라이브)</b></a>
+    </div>
+  </section>
+
+  <!-- 2. 문제점 -->
+  <section>
+    <h2><span class="num">2</span>배경과 문제점</h2>
+    <p class="lead">고객사 · 기술 · 내부 프로세스 세 가지 측면</p>
+
+    <div class="probs">
+      <div class="prob hot"><h4>고객사</h4><p>카페24는 초기에 고객사가 가장 많이 인입됐지만, 연동 과정에서 어려움을 겪어 가장 많이 이탈한 곳도 카페24임. 이 중 상당수는 샵라이브로 옮겨감</p></div>
+      <div class="prob"><h4>기술</h4><p>샵라이브 방식(짧은 코드 + 플러그인)을 1년 전부터 요청했으나 우선순위에 밀려 계속 지연</p></div>
+      <div class="prob"><h4>내부 프로세스</h4><p>카페24 연동을 초기부터 거의 한 사람이 맡아와 과정을 아는 사람이 극히 적음</p></div>
+    </div>
+
+    <h3>기술 측면 · 소스라이브(이전) vs 샵라이브</h3>
+    <div class="tbl"><table class="vs">
+      <thead><tr><th>항목</th><th>소스라이브 (이전)</th><th>샵라이브</th></tr></thead>
+      <tbody>
+        <tr><td>설치</td><td>긴 코드 설치, 플레이어와 플로팅을 따로 설치</td><td>짧은 코드 하나로 <b>플러그인</b> 기능 적용 → 3단 플레이어 모듈 + 플로팅까지 한 번에</td></tr>
+        <tr><td>플로팅</td><td>페이지를 이동할 때마다 새로고침되고, 설치 과정도 경쟁사에 비해 복잡함 → <b style="color:var(--bug)">가장 큰 이탈 사유</b></td><td>플러그인 형태로 짧은 코드만 설치하면 플로팅이 자동으로 설치되고, 페이지 이동과 관계없이 유지</td></tr>
+        <tr><td>헤더·푸터 노출</td><td>html 삽입 시 자사몰 헤더·푸터를 살리려면 CSS 조절이 필수 → 개발자가 없는 SMB엔 장벽</td><td><b>모달 형태</b>로 띄워서 CSS 조절 없이 해결</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>내부 프로세스 측면</h3>
+    <div class="flow">
+      <div class="box bad"><small>기획</small>플레이어 쪽은 기획 없이 개발 시작</div>
+      <div class="arr">→</div>
+      <div class="box bad"><small>운영</small>고객사 피드백을 받아 고객성공팀이 개발 쪽과 직접 소통하며 수정을 반복 (이 과정에서 이탈한 고객사도 많음)</div>
+      <div class="arr">→</div>
+      <div class="box bad"><small>이번 신규 가이드</small>간단한 테스트만 하면 될 줄 알았으나 정책이 확정되지 않았고, 플레이어 이슈 등이 QA 없이 넘어와 고객사에 배포 불가</div>
+    </div>
+    <div class="callout">
+      <b>제안</b> — PO본부가 웹빌더사 내용을 같이 이해하고, 기획을 일부라도 거치고, 기본 QA를 마친 뒤 넘어오면<br>
+      고객성공팀은 운영하며 느낀 점에 대한 아이디어·피드백과, 미처 발견하지 못한 이슈 체크에 집중할 수 있음
+    </div>
+  </section>
+
+  <!-- 3. 설치 과정 -->
+  <section>
+    <h2><span class="num">3</span>설치 과정별 변화 (이전 → 현재)</h2>
+    <p class="lead">기준: <a href="https://docs.sauce.im/docs/cafe24-saucelive-quickguide" target="_blank" rel="noopener">카페24 소스라이브 설치 퀵가이드</a></p>
+
+    <div class="step">
+      <div class="step-head"><span class="n">1</span><b>플레이어와 회원 연동</b><span class="tag t-ok">개선</span></div>
+      <div class="step-body">
+        <div><h5>이전</h5><ul>
+          <li>긴 코드를 넣어야 했음</li>
+          <li>마스킹을 고객사가 직접 처리</li>
+          <li>회원 연동만 고려돼, 비회원은 일부 환경에서 닉네임 입력 후 입장해도 게스트 로그인이 풀림 → 비회원은 연동하지 않고 우리 URL을 쓰도록 안내 (이 경우 플로팅 사용 불가)</li>
+          <li>기본이 플레이어만 보이는 전체화면 → 헤더·푸터를 살리려면 CSS 조절 필수</li>
+        </ul></div>
+        <div class="now"><h5>현재</h5><ul>
+          <li>짧은 코드 두 개만 삽입</li>
+          <li>마스킹 기본 처리</li>
+          <li>비회원 로그인이 풀리지 않음</li>
+          <li>모달 형태를 쓸 수 있어 CSS 조절이 꼭 필요하지 않음</li>
+        </ul></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="n">2</span><b>앱 설치와 상품 연동</b><span class="tag t-mute">변경 없음</span><span class="tag t-todo">요청</span></div>
+      <div class="step-note"><b>요청</b><ul class="note-list">
+        <li>할인판매가를 불러오려면 카페24 안에서 프로모션 적용이 필수 <a class="mini" href="https://docs.sauce.im/docs/cafe24-product#tip----%ED%95%A0%EC%9D%B8%EA%B0%80-%EB%93%B1%EB%A1%9D-%EB%B0%A9%EB%B2%95" target="_blank" rel="noopener">프로모션 설정 방법</a><br>이걸 고객사에 설명하는 게 장벽 → 실제로는 단일 가격만 불러오는 경우가 많음</li>
+        <li>샵라이브는 상품 필드가 더 많아 보여 <b>우리 상품 필드와 참고·비교 필요</b> <a class="mini peek" href="https://mobidoo-csm.github.io/guide/shoplivecafe24product.png" target="_blank" rel="noopener">샵라이브 상품 필드 보기<img src="https://mobidoo-csm.github.io/guide/shoplivecafe24product.png" alt="샵라이브 카페24 상품 필드"></a></li>
+        <li>카페24 외 <b>나머지 웹빌더사별 상품 연동 필드</b> 정리도 필요</li>
+      </ul></div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="n">3</span><b>플레이어 플로팅 구현</b><span class="tag t-ok">개선</span></div>
+      <div class="step-body">
+        <div><h5>이전</h5><ul>
+          <li>기본 플레이어 외에 플로팅을 따로 설치</li>
+          <li>페이지를 이동할 때마다 새로고침 → 플로팅 기본 버튼 초기화, 음소거 처리</li>
+          <li>생방송은 현재 시점으로 맞춰지지만 VOD는 재생 지점이 초기화됨</li>
+          <li>고객사와 시청자 입장에서 사용감이 많이 불편했음</li>
+        </ul></div>
+        <div class="now"><h5>현재</h5><ul>
+          <li>페이지를 이동해도 끊김 없이 유지</li>
+          <li>기본 설치만 하면 플로팅 자동 적용</li>
+        </ul></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="n">4</span><b>쿠폰 설정</b><span class="tag t-mute">변경 없음</span><span class="tag t-todo">타 웹빌더 확대 필요</span></div>
+      <div class="step-note" style="background:#fff"><b style="color:var(--ok)">현재</b> · 카페24에서 만든 쿠폰을 소스라이브 편성표에 등록해 플레이어에 노출 <a class="mini" href="https://docs.sauce.im/docs/cafe24-coupon" target="_blank" rel="noopener">쿠폰 설정 가이드</a><br>고객사 입장에서 굉장히 편리한 기능이지만 <b>현재는 카페24에만 개발돼 있음</b>. 직링크가 있는 곳이면 대부분 가능할 것으로 보여 <b>다른 웹빌더사에도 적용</b>되면 좋겠음</div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="n">5</span><b>주문 연동</b><span class="tag t-mute">변경 없음</span><span class="tag t-todo">정책 정리 필요</span></div>
+      <div class="step-body single">
+        <div>
+          <h5>추적 방식</h5>
+          <div class="flow" style="margin:6px 0 10px">
+            <div class="box"><small>1</small>상품 연동</div>
+            <div class="arr">→</div>
+            <div class="box"><small>2</small>편성표에 등록</div>
+            <div class="arr">→</div>
+            <div class="box good"><small>3</small>해당 라이브 시간 동안 팔린 금액 추적</div>
+          </div>
+          <ul>
+            <li><b>상품 연동한 상품의 금액만</b> 추적 가능</li>
+            <li>플레이어를 통해 구매한 건이 아니라 고객이 자사몰에서 직접 구매한 건이어도, 라이브 시간 안이면 금액에 잡힘</li>
+            <li>취소값은 추적되지 않는 것으로 알고 있음</li>
+          </ul>
+          <h5 style="margin-top:12px">웹빌더사별 현황</h5>
+          <ul>
+            <li>주문 연동 가능: <b>카페24 · 고도몰 · 아임웹</b> / 메이크샵은 주문 연동 개발 필요</li>
+            <li>카페24는 비교적 맞는 편이지만 고도몰은 금액 차이가 큼</li>
+          </ul>
+          <h5 style="margin-top:12px">문제</h5>
+          <ul>
+            <li>실제 결제 테스트가 필요해 운영단에서 내부 테스트가 어려움 → 정책을 정확히 알기 어려움</li>
+            <li><b>웹빌더사별 주문 연동 정책 정리 필요</b></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-head"><span class="n">6</span><b>쇼룸 연동</b><span class="tag t-plan">기본 과정에 포함</span><span class="tag t-todo">플레이어 모듈 필요</span></div>
+      <div class="step-body single">
+        <div>
+          <h5>변경</h5>
+          <ul>
+            <li>원래는 선택 사항이었으나, 이제 모달형을 기본으로 밀기 때문에 기본 설치 과정에 포함됨</li>
+            <li>고객사는 쇼룸을 설치하고, 어드민에서 라이브 배너 · 예정된 라이브 · 캘린더 등의 모듈도 세팅해야 함 → <b>세팅 공수가 더 들게 됨</b></li>
+          </ul>
+        </div>
+      </div>
+      <div class="step-body">
+        <div><h5>소스라이브 (현재)</h5><ul>
+          <li>라이브 배너를 기본으로 밀고 있음</li>
+          <li>시청자는 플레이어를 확대하는 뎁스가 한 단계 더 필요함</li>
+          <li>배너 상태에서는 채팅이나 이벤트에 바로 참여할 수 없음</li>
+        </ul></div>
+        <div><h5 style="color:var(--accent)">샵라이브</h5><ul>
+          <li>라이브 페이지 상단에 플레이어가 임베딩된 형태를 <b>기본 모듈</b>로 제공 <a class="mini peek" href="https://mobidoo-csm.github.io/guide/shoplivemodal.png" target="_blank" rel="noopener">예시 보기<img src="https://mobidoo-csm.github.io/guide/shoplivemodal.png" alt="샵라이브 플레이어 임베딩 모듈 예시" style="width:auto;max-width:92vw;max-height:80vh"></a></li>
+          <li>샵라이브를 체험했던 고객사들이 이 구조를 굉장히 원했음</li>
+        </ul></div>
+      </div>
+      <div class="step-note"><b>필요</b> · 고객사에게 쇼룸을 설치할 명분을 주려면 <b>쇼룸 내 플레이어 모듈</b>이 꼭 필요함
+        <ul class="note-list">
+          <li>원하는 라이브를 직접 선택할 수 있게 (예고 · 라이브 진행 · VOD 상태 모두 가능)</li>
+          <li>선택하지 않으면 가장 최근에 진행한, 공개 상태의 본방송 영상을 노출</li>
+          <li><span class="tag t-todo">확인 필요</span> 진행된 본방송이 없거나 첫 방송 편성이 아직 등록되지 않아 데이터가 없을 때의 정책</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 남은 작업 / 요청 -->
+  <section>
+    <h2><span class="num">4</span>남은 작업과 PO본부 요청 사항</h2>
+    <p class="lead">개발 과제와 진행 방식에 대한 요청을 나눠서 정리</p>
+    <div class="asks">
+      <div class="ask">
+        <h4><span class="tag t-plan">남은 작업</span>개발</h4>
+        <ol>
+          <li>쇼룸 내 플레이어 모듈 <a class="mini peek" href="https://mobidoo-csm.github.io/guide/shoplivemodal.png" target="_blank" rel="noopener">예시 보기<img src="https://mobidoo-csm.github.io/guide/shoplivemodal.png" alt="쇼룸 내 플레이어 모듈 예시" style="width:auto;max-width:92vw;max-height:80vh"></a><span>원하는 라이브 직접 선택(예고·라이브·VOD), 미선택 시 최근 공개 본방송 노출. 데이터가 없을 때의 정책 확인 필요</span></li>
+          <li><b>웹빌더사용 라이브 URL을 어드민에서 복사할 수 있게</b> <span class="tag t-bug" style="display:inline-block">핵심</span><span>고객사 진입장벽이 가장 큰 부분 · 아래 상세 참고</span></li>
+          <li>모달 사용 여부를 고객사가 직접 선택할 수 있게</li>
+        </ol>
+      </div>
+      <div class="ask pm">
+        <h4><span class="tag" style="background:#fff;color:var(--accent)">요청</span>PO본부에</h4>
+        <ol>
+          <li>개발이 끝난 뒤 기획 관점에서 한 번 검토</li>
+          <li>기본 동작은 QA를 진행한 뒤 넘겨주기<span>참고: 카페24용 QA 체크리스트</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="key">
+      <div class="key-head"><span class="tag t-bug">핵심 요청</span><b>웹빌더사용 라이브 URL 어드민 복사 기능</b></div>
+      <div class="key-body">
+        <div>
+          <h5>문제</h5>
+          <ul>
+            <li>지금 어드민에서는 <b>우리 서버를 거치는 기본 라이브 URL</b>만 복사할 수 있음</li>
+            <li>카페24 등 웹빌더사는 자사몰에 플레이어를 설치하기 때문에, 라이브 URL이 <b>자사몰을 거치는 형태</b>로 만들어짐</li>
+            <li>특정 라이브로 보내려면 뒤에 라이브 ID까지 붙어서 URL이 매우 길어짐<br><code>https://몰주소/showroom/index.html?ssBid=라이브ID</code><br><code>https://몰주소/saucelive/saucelive.html?broadcastId=라이브ID</code></li>
+            <li>고객사가 이 URL 구조를 이해하고 설치 경로와 라이브 ID를 직접 조합해야 해서 <b>처음 진입장벽</b>이 됨</li>
+          </ul>
+        </div>
+        <div>
+          <h5 style="color:var(--ok)">요청 기능 예시</h5>
+          <ol class="key-steps">
+            <li><b>설치 경로 입력</b><br>어드민에 고객사 자사몰의 플레이어 설치 경로를 넣음 <a class="mini peek" href="https://mobidoo-csm.github.io/guide/urlex1.png" target="_blank" rel="noopener">예시 1<img src="https://mobidoo-csm.github.io/guide/urlex1.png" alt="설치 경로 입력 예시" style="width:auto;max-width:92vw;max-height:80vh"></a></li>
+            <li><b>웹빌더사용 라이브 URL 복사</b><br>입력한 경로가 반영된 라이브별 URL을 어드민에서 바로 복사 <a class="mini peek" href="https://mobidoo-csm.github.io/guide/urlex2.png" target="_blank" rel="noopener">예시 2<img src="https://mobidoo-csm.github.io/guide/urlex2.png" alt="웹빌더사용 라이브 URL 복사 예시" style="width:auto;max-width:92vw;max-height:80vh"></a></li>
+          </ol>
+          <div class="key-warn"><b>주의</b> · 웹빌더사마다 URL 뒤에 붙는 파라미터가 다르기 때문에, 웹빌더사별로 내부적으로 고려돼야 함<br>또는 <b>라이브 ID 직전까지를 설치 경로에 넣는 방법</b>도 있음 <span style="color:var(--sub)">(예: <code>https://몰주소/showroom/index.html?ssBid=</code> 까지 입력)</span></div>
+          <p class="key-foot">※ 위 내용은 단순 예시이며, 더 좋은 방식이나 더 나은 어드민 내 입력 페이지 구성이 있다면 그 방향으로 고려 부탁드립니다.</p>
+        </div>
+      </div>
+    </div>
+    <h3>함께 검토가 필요한 과제</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>과제</th><th>내용</th></tr></thead>
+      <tbody>
+        <tr><td>웹빌더사용 라이브 URL</td><td>어드민에서 웹빌더사용 라이브 URL을 복사하는 기능 개발 필요. 웹빌더사별로 URL 뒤에 붙는 파라미터가 달라, 내부적으로 처리할지 라이브 ID 직전까지를 설치 경로로 받을지 방식 결정 필요</td></tr>
+        <tr><td>쇼룸 플레이어 모듈</td><td>쇼룸 내 플레이어 모듈 개발 필요. 진행된 본방송이 없거나 첫 방송 편성 전이라 데이터가 없을 때의 노출 정책도 확인 필요</td></tr>
+        <tr><td>상품 연동 가격</td><td>프로모션 설정으로 가져오는 할인판매가 외에도 다양한 가격 필드(예: 소비자가, 공급가 등)를 가져올 수 있으면 함. 샵라이브 상품 필드 참고·비교, 웹빌더사별 상품 연동 필드 정리</td></tr>
+        <tr><td>주문 연동 정책</td><td>웹빌더사별 주문 연동 정책 정리(추적 범위·취소값 처리), 고도몰 금액 차이 확인, 메이크샵 주문 연동 개발</td></tr>
+        <tr><td>쿠폰 다운로드</td><td>카페24 방식을 다른 웹빌더사에도 확대 적용</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <footer>고객성공팀 · kepark@mobidoo.co.kr</footer>
+</main>
+</article></div>
+</body>
+</html>
